@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harsh Sarvaiya, DevOps and development</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="description" content="I build it, ship it, keep it running. Deploy the ship, break the harbour, fix it, then dive down to see my skills and projects.">
 <!-- Link preview. These must be full https addresses. Change them if the site moves. -->
 <meta property="og:type" content="website">
@@ -154,15 +155,15 @@ a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
       </ol>
       <div><h3>Apps I built before</h3><p>I made all three alone in 2025, and they're still online.</p>
         <ul>
-          <li><a href="https://attendance-eosin-seven.vercel.app/">Attendance</a><p>Tracks attendance, leave and fines, with different access for each role.</p></li>
-          <li><a href="https://notetube-six.vercel.app/">NoteTube</a><p>Shares study notes linked to YouTube lessons.</p></li>
-          <li><a href="https://splitwise-lake.vercel.app/">Expense splitter</a><p>Splits shared costs in a small group.</p></li>
+          <li><a href="https://attendance-eosin-seven.vercel.app/" target="_blank" rel="noopener">Attendance</a><p>Tracks attendance, leave and fines, with different access for each role.</p></li>
+          <li><a href="https://notetube-six.vercel.app/" target="_blank" rel="noopener">NoteTube</a><p>Shares study notes linked to YouTube lessons.</p></li>
+          <li><a href="https://splitwise-lake.vercel.app/" target="_blank" rel="noopener">Expense splitter</a><p>Splits shared costs in a small group.</p></li>
         </ul></div>
     </div>
   </div>
   <div class="wrap reach" id="contact">
     <div><h2>Need a hand on deck?</h2><p>Tell me what you're running and where it hurts.</p></div>
-    <ul><li><a href="mailto:harshsarvaiya.dev@gmail.com">harshsarvaiya.dev@gmail.com</a></li><li><a href="https://www.linkedin.com/in/harsh-sarvaiya4/">Message me on LinkedIn</a></li><li><a href="https://github.com/HarshSarvaiya4">github.com/HarshSarvaiya4</a></li><li class="cv" hidden><a href="resume.pdf" target="_blank" rel="noopener">My resume (PDF)</a></li><li><a href="#top">Back to the surface</a></li></ul>
+    <ul><li><a href="mailto:harshsarvaiya.dev@gmail.com">harshsarvaiya.dev@gmail.com</a></li><li><a href="https://www.linkedin.com/in/harsh-sarvaiya4/" target="_blank" rel="noopener">Message me on LinkedIn</a></li><li><a href="https://github.com/HarshSarvaiya4" target="_blank" rel="noopener">github.com/HarshSarvaiya4</a></li><li class="cv" hidden><a href="resume.pdf" target="_blank" rel="noopener">My resume (PDF)</a></li><li><a href="#top">Back to the surface</a></li></ul>
   </div></div>
 </div>
 </main>
@@ -400,7 +401,7 @@ function showProject(i) {
   chestBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   const box = $('log'); box.replaceChildren();
   const head = el('div', box); head.className = 'head'; const h = el('h3', head, p.name); if (p.status) el('span', h, p.status); const links = el('div', head); links.className = 'links';
-  [['View code', p.code], ['See it live', p.live]].forEach(([x, u]) => { if (u) el('a', links, x).href = u; }); if (p.note) el('span', links, p.note);
+  [['View code', p.code], ['See it live', p.live]].forEach(([x, u]) => { if (u) Object.assign(el('a', links, x), { href: u, target: '_blank', rel: 'noopener' }); }); if (p.note) el('span', links, p.note);
   const dl = el('dl', box); [['Problem', p.problem], [p.status === 'Planned' ? 'The plan' : 'What I built', p.built], ['How it ships', p.ships], ['Result', p.result]].forEach(([a, b]) => { const d = el('div', dl); el('dt', d, a); el('dd', d, b); });
   const ul = el('ul', box); p.tools.forEach(x => el('li', ul, x));
 }
