@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harsh Sarvaiya, DevOps and development</title>
+<meta name="description" content="I build it, ship it, keep it running. Deploy the ship, break the harbour, fix it, then dive down to see my skills and projects.">
+<!-- Link preview. These must be full https addresses. Change them if the site moves. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harsh Sarvaiya, DevOps and development">
+<meta property="og:description" content="I build it, ship it, keep it running. Deploy the ship, break the harbour, fix it, then dive down to see my skills and projects.">
+<meta property="og:url" content="https://harshsarvaiya4.github.io/">
+<meta property="og:image" content="https://harshsarvaiya4.github.io/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art harbour at night with a container ship and a lighthouse">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0918">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0918;--cream:#FFF6E5;--aqua:#7FD6D0;--sun:#F7B267;--rose:#F29C9C}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:#171432}
+body{color:var(--cream);font:25px/1.35 "VT323",monospace;overflow-x:clip}
+h1,h2{font-family:"Jersey 10",monospace;font-weight:400;line-height:.86;text-wrap:balance}
+h1{font-size:clamp(50px,15.2vw,140px)}h2{font-size:clamp(56px,7vw,92px)}
+a{color:var(--aqua);text-underline-offset:5px}a:hover{background:var(--aqua);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:6px}
+.wrap{width:min(1160px,100% - 48px);margin:auto}
+.btn{background:var(--cream);color:var(--ink);border:0;padding:3px 12px 5px;margin:4px;font-size:22px;box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset -3px -3px #cbbfae}
+.btn:hover{background:var(--aqua)}.btn:active{box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset 3px 3px #cbbfae}
+.btn.hot{background:var(--sun)}.btn.bad{background:var(--rose)}
+header{position:sticky;top:0;z-index:5;background:var(--ink)}
+header .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;padding:8px 0}
+#depth{color:var(--sun);margin-right:auto;min-width:9ch}
+
+.hero{position:relative;min-height:max(calc(100svh - 56px),840px);display:flex;flex-direction:column}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hero .wrap{position:relative;flex:1;display:flex;flex-direction:column;padding:24px 0 28px}
+.hero h1+p{font-size:29px;max-width:44ch;margin-top:14px}
+.gap{flex:1;min-height:190px}
+.dock{display:grid;grid-template-columns:minmax(0,1.35fr) 1fr;gap:56px;align-items:center}
+.term{background:var(--ink);border:4px solid var(--cream);padding:14px 18px 12px;font-size:23px}
+#out{height:172px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2;scrollbar-color:#5a4a80 var(--ink)}
+#out .c{color:var(--aqua)}#out .ok{color:var(--sun)}#out .bad{color:var(--rose)}
+form{display:flex;gap:10px;margin:8px 0 10px}label{color:var(--aqua)}
+#cmd{flex:1;min-width:0;background:none;border:0;border-bottom:3px dotted #5a4a80;outline:0;color:inherit;font:inherit;padding:0;caret-color:var(--sun)}#cmd:focus{border-color:var(--sun)}
+.say p{font:clamp(38px,4vw,54px)/.95 "Jersey 10",monospace;margin-bottom:18px;text-wrap:balance}
+
+#moon{position:absolute;z-index:2;background:none;border:0;border-radius:50%;padding:0;font-size:0}
+main{position:relative}.hero .wrap{z-index:1}
+#line{position:absolute;width:42px;margin-left:-21px;pointer-events:none;z-index:0}
+#line:before{content:"";position:absolute;left:18px;top:14px;bottom:36px;width:6px;background:repeating-linear-gradient(var(--cream) 0 9px,#8fa6c4 9px 12px,#0000 12px 15px)}
+#line canvas{position:absolute;left:0;width:42px;image-rendering:pixelated}#buoy{top:-15px}#hook{bottom:0}
+.btn.big{font-size:27px;padding:9px 20px 11px;text-decoration:none;display:inline-block}
+#out .go{background:none;border:0;padding:0;color:var(--sun);text-decoration:underline;text-underline-offset:4px}#out .go:hover{background:var(--sun);color:var(--ink)}
+.deep{background:linear-gradient(#17394d 0 16%,#143145 16% 33%,#12293d 33% 50%,#102135 50% 67%,#0e1a2d 67% 84%,#0c1426 84%);padding:40px 0 0}
+.skills{padding:56px 0 0}
+.top{display:flex;justify-content:space-between;align-items:end;gap:20px 48px;flex-wrap:wrap}
+.key{display:flex;gap:8px 24px;flex-wrap:wrap;list-style:none;padding:0}
+.key li:before{content:"";display:inline-block;width:18px;height:14px;margin-right:9px;background:var(--k);border:3px solid var(--k)}
+.good{--k:var(--aqua)}.learn{--k:var(--sun)}.next{--k:#8fa6c4}.key .next:before{background:none}
+#info{display:block;margin-top:22px;padding:12px 18px;background:var(--ink);min-height:58px}
+
+.yard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px;margin-top:36px}
+.group{display:flex;flex-direction:column;justify-content:flex-end}
+.pet{display:block;width:100%;background:none;border:0;padding:0}
+.pet canvas{display:block;width:100%;image-rendering:pixelated}
+.group h3{font:400 36px/1 "Jersey 10",monospace;margin:12px 0}
+.group ul{list-style:none;padding:0}
+.crate{display:block;width:100%;text-align:left;font-size:25px;line-height:1.1;padding:13px 12px;color:var(--ink);border:4px solid var(--ink);margin-top:-4px;background:repeating-linear-gradient(90deg,#0000 0 14px,#0b091814 14px 18px) var(--k)}
+.crate.next{background:#1b2c44;color:var(--cream);border-color:#8fa6c4;border-style:dashed;position:relative}
+.crate:hover,.crate[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.cave{position:relative;margin-top:28px}
+.cave canvas{display:block;width:100%;image-rendering:pixelated}
+#chests{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+#chests button{background:none;border:0;color:var(--cream);display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;font:400 32px/1 "Jersey 10",monospace}
+#chests span{padding:3px 10px 5px;border:3px solid #0000}
+#chests button:hover span{border-color:var(--cream)}#chests [aria-pressed=true] span{background:var(--cream);color:var(--ink)}
+#chests button:focus-visible{outline-offset:-8px}
+.log{background:var(--cream);border:4px solid var(--ink);padding:30px 34px 32px;margin:20px 0 88px}
+.log .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 32px;flex-wrap:wrap}
+.log h3{font:400 56px/.9 "Jersey 10",monospace}.log .links{display:flex;gap:24px}
+.log h3 span{display:inline-block;font:22px/1 "VT323",monospace;background:var(--sun);border:3px solid var(--ink);padding:3px 9px 5px;margin-left:16px;vertical-align:middle}
+.log dl{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 32px;margin:22px 0 24px;border-top:4px dotted var(--ink);padding-top:20px}
+.log dt{font:400 30px/1 "Jersey 10",monospace;margin-bottom:6px}.log dd{margin:0;line-height:1.25}
+.log ul{display:flex;flex-wrap:wrap;gap:8px}.log li{padding:5px 14px 7px!important;border:4px solid var(--ink);background:repeating-linear-gradient(90deg,#0000 0 14px,#0b091814 14px 18px) var(--aqua);line-height:1.1}
+.bed{background:var(--sun);color:var(--ink);margin-top:40px;position:relative;padding:52px 0 72px}
+.bed:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(90deg,var(--sun) 74%,#0000 0) 0 16px/192px 8px repeat-x,linear-gradient(90deg,#0000 10%,var(--sun) 0 58%,#0000 0) 0 8px/192px 8px repeat-x,linear-gradient(90deg,#0000 22%,var(--sun) 0 42%,#0000 0) 0 0/192px 8px repeat-x}
+.bed .reach{display:grid;grid-template-columns:1.2fr 1fr;gap:40px 72px;align-items:end}
+.bed a{color:var(--ink)}.bed a:hover{background:var(--cream)}.bed li{padding:5px 0}.bed ul{list-style:none;padding:0}
+.bed .reach p{margin-top:16px;max-width:40ch}
+.hero h1+p,.log dd,#projects>p,.bed .reach p{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:19px;line-height:1.5}
+.hero h1+p{font-size:22px}
+a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
+@media(max-width:820px){
+  .hero h1+p{font-size:19px!important}
+  #out{height:92px}.term{padding:12px 14px 10px;font-size:21px}
+  #chips{display:flex;justify-content:space-between}#chips .btn{font-size:20px;padding:4px 6px 6px;min-height:36px}
+  header .btn{font-size:20px;padding:3px 9px 5px}
+  .wrap{width:calc(100% - 32px)}html{scroll-padding-top:110px}
+  .dock,.bed .reach{grid-template-columns:minmax(0,1fr);gap:28px}
+  header .wrap{gap:4px 14px;font-size:22px}#depth{min-width:11ch}
+  .group ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+  .yard{grid-template-columns:minmax(0,1fr);gap:32px}
+  #chests button{font-size:22px;padding-bottom:6px}#chests span{padding:2px 5px 3px}.log{padding:22px 18px}.log dl{grid-template-columns:1fr}
+  .group{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 16px;align-items:center}.group h3{margin:0}.group ul{grid-column:1/-1;margin-top:12px}
+  .gap{min-height:235px}.hero .wrap{padding-top:24px}.hero h1+p{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span id="depth">Surface</span><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a><span><a class="btn hot cv" hidden href="resume.pdf" target="_blank" rel="noopener">Resume</a> <button class="btn" data-mute>Sound: on</button></span></div></header>
+<main>
+<div class="hero" id="top">
+  <canvas id="world" role="img" aria-label="Pixel harbour at night with a crane, a container ship and a lighthouse. It reacts to terminal commands."></canvas>
+  <button id="moon" type="button" data-music="k8s">Play music</button>
+  <div class="wrap">
+    <h1>Harsh Sarvaiya</h1><p>I build it, ship it, keep it running.</p>
+    <div class="gap"></div>
+    <div class="dock" id="dock">
+      <div class="term">
+        <div id="out" role="log" aria-live="polite" tabindex="0" aria-label="Terminal output"></div>
+        <form id="f"><label for="cmd">harbour:~$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+        <div id="chips"></div>
+      </div>
+      <div class="say"><p>Users see the ship. The real work is down here.</p><a class="btn hot big" id="drop" href="#skills">Drop anchor, see my skills</a></div>
+    </div>
+  </div>
+</div>
+<div id="line" aria-hidden="true"><canvas id="buoy" width="14" height="10"></canvas><canvas id="hook" width="14" height="13"></canvas></div>
+<div class="deep" id="skills"><section class="wrap skills">
+    <div class="top"><h2>My skills</h2><ul class="key"><li class="good">Comfortable</li><li class="learn">Building with now</li><li class="next">Up next</li></ul></div>
+    <output id="info">Pick a container to see where I use it.</output>
+    <div class="yard" id="yard"></div>
+  </section>
+  <div class="bed" id="bed"><div class="wrap" id="projects"><h2>Projects</h2>
+    <p style="margin-top:12px">You found the cave. Pick a chest and the crab will open it.</p>
+    <div class="cave"><canvas id="cave" aria-hidden="true"></canvas><div id="chests"></div></div>
+    <article class="log" id="log" aria-live="polite"></article>
+  </div>
+  <div class="wrap reach" id="contact">
+    <div><h2>Need a hand on deck?</h2><p>Tell me what you're running and where it hurts.</p></div>
+    <ul><li><a href="mailto:harshsarvaiya.dev@gmail.com">harshsarvaiya.dev@gmail.com</a></li><li><a href="https://www.linkedin.com/in/harsh-sarvaiya4/">Message me on LinkedIn</a></li><li><a href="https://github.com/HarshSarvaiya4">github.com/HarshSarvaiya4</a></li><li class="cv" hidden><a href="resume.pdf" target="_blank" rel="noopener">My resume (PDF)</a></li><li><a href="#top">Back to the surface</a></li></ul>
+  </div></div>
+</div>
+</main>
+<script src="shared/sound.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK = '#0b0918', CREAM = '#FFF6E5', AQUA = '#7FD6D0', SUN = '#F7B267', ROSE = '#E98A8A', TEAL = '#4FB0AB';
+const BOX = [ROSE, SUN, CREAM, TEAL];
+const pen = g => (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+const oval = (r, c, x, y, rx, ry) => { for (let v = -ry; v <= ry; v++) { const w = rx * Math.sqrt(1 - v * v / (ry * ry + 1)); r(c, x - w, y + v, w * 2, 1); } };
+const crate = (r, x, y, c, w = 12, h = 6) => { r(INK, x, y, w, h); r(c, x + 1, y + 1, w - 2, h - 2); };
+const mirror = (r, rows, x, y, pal) => rows.forEach((row, j) => [...row, ...[...row].reverse()].forEach((ch, i) => pal[ch] && r(pal[ch], x + i, y + j)));
+
+/* ---------- Surface world ---------- */
+const W = { ship: 0, target: 0, storm: 0, broken: false, stage: 0 };
+const world = $('world'), hero = $('top');
+let gw, gh, hz, quiet = [], moon;
+const clear = (x, y, w = 1) => !quiet.some(q => x + w > q[0] && x < q[2] && y > q[1] && y < q[3]);
+const rnd = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+function fit() {
+  const w = hero.clientWidth, h = hero.clientHeight, s = w < 820 ? 3 : w > 1700 ? 5 : 4;
+  gw = world.width = Math.ceil(w / s); gh = world.height = Math.ceil(h / s);
+  hz = Math.round(($('dock').offsetTop - 56) / s);
+  const h0 = hero.getBoundingClientRect();
+  quiet = [hero.querySelector('h1'), hero.querySelector('h1+p'), hero.querySelector('.say')].map(e => { const b = e.getBoundingClientRect(); return [(b.left - h0.left) / s - 3, (b.top - h0.top) / s - 3, (b.right - h0.left) / s + 3, (b.bottom - h0.top) / s + 3]; });
+  // The moon is also the music button: a real button with a hidden label sits over the drawing
+  const mr = w < 820 ? 9 : 13, d = (mr * 2 + 1) * s;
+  moon = (w < 1100 ? [gw * (w < 820 ? .62 : .8), quiet[1][3] + mr + 1, mr] : [gw * .8, hz * .28, mr]).map(Math.round);
+  Object.assign($('moon').style, { left: (moon[0] - mr) * s + 'px', top: (moon[1] - mr) * s + 'px', width: d + 'px', height: d + 'px' });
+}
+let spin = 0, spun = 0;
+function drawMoon(r, t, x, y, R) {
+  const on = !!Sound.song; if (on && !calm) spin += Math.min(.1, Math.max(0, t - spun)) * .9; spun = t;
+  oval(r, CREAM, x, y, R, R);
+  const c = Math.cos(spin), n = Math.sin(spin); [[-4, -3, 3, 2], [4, 4, 2, 2]].forEach(([a, b, w, h]) => oval(r, '#ead9c4', x + a * c - b * n, y + a * n + b * c, w, h));
+  if (Sound.muted) return;
+  const note = (i, k) => { const nx = x + R + 3 + i * 5 + Math.sin(k * 6 + i) * 2, ny = y + 6 - k * (R + 12); r(BOX[i], nx, ny, 3, 2); r(BOX[i], nx + 2, ny - 5, 1, 6); r(BOX[i], nx + 3, ny - 5, 2, 1); };
+  if (on) for (let i = 0; i < 3; i++) note(i, ((calm ? .5 : t * .35) + i / 3) % 1);
+  // Quiet hint that the moon plays music: two notes drift past every 8 seconds
+  else if (calm) note(1, .5);
+  else for (let i = 0; i < 2; i++) { const k = ((t + 6) % 8) / 2.8 - i * .35; if (k > 0 && k < 1) note(i, k); }
+}
+function drawWorld(t) {
+  const g = world.getContext('2d'), r = pen(g), st = W.storm;
+  const sky = st > .5 ? ['#12101f','#191426','#23182d','#301c33','#3f2138'] : ['#171432','#211a42','#33234f','#4c2e5c','#6d3c66'];
+  sky.forEach((c, i) => r(c, 0, i * hz / 5, gw, hz / 5 + 1));
+  if (st < .5) for (let i = 0; i < gw / 4; i++) { const x = rnd(i) * gw, y = rnd(i + 500) * hz * .75; if ((i * 7 + Math.floor(t)) % 11 && clear(x, y)) r(CREAM, x, y); }
+  const [mx, my, mr] = moon;
+  for (let i = 0; i < 4; i++) { const x = (i * 97 + t * (1 + i % 2)) % (gw + 60) - 50, y = hz * (.2 + i * .13), c = st > .5 ? '#3a3147' : '#5a3b6b'; r(c, x, y, 40, 3); r(c, x + 8, y - 3, 18, 3); }
+  if (st < .5) drawMoon(r, t, mx, my, mr);
+  // City
+  for (let i = 0; i < 34; i++) { const h = 6 + (i * i * 7 + i * 5) % 19, x = gw * .42 + i * 6; if (x > gw - 30) break; r('#1b1433', x, hz - h, 6, h); for (let k = 2; k < h - 2; k += 4) if ((i * 3 + k) % 5 < 2 && !W.broken) r(SUN, x + 2, hz - h + k); }
+  // Lighthouse
+  const lx = gw - 17, ly = hz - 46, a = Math.cos(t * .45);
+  if (!W.broken) { g.globalAlpha = .16 * Math.min(1, Math.abs(a) * 1.4) ** 2; for (let d = 6; d < 170; d++) r(SUN, lx + a * d, ly + 2 - d * .09, Math.max(1, Math.abs(a)), 4 + d * .18); g.globalAlpha = 1; }
+  for (let i = 0; i < 38; i++) { const w = 2 * Math.round(3.5 + i * .065); r(i % 14 < 7 ? CREAM : ROSE, lx - w / 2, ly + 8 + i, w, 1); }
+  r(INK, lx - 6, ly + 6, 12, 2); r(W.broken ? '#ff5d5d' : SUN, lx - 3, ly, 6, 6); r(INK, lx - 5, ly - 3, 10, 3);
+  // Sea
+  ['#17394d'].forEach(c => r(c, 0, hz, gw, gh - hz)); r(INK, 0, hz, gw, 1);
+  if (st < .5) for (let i = 0; i < 16; i++) if (clear(mx - 12, hz + 3 + i * 2, 26)) r(i % 3 ? '#8a7f8f' : CREAM, mx - 12 + (i * 11 + Math.floor(t * 2)) % 16, hz + 3 + i * 2, 5 + i % 5, 1);
+  for (let i = 0; i < gw * .35; i++) { const x = rnd(i + 900) * gw + Math.sin(t * (1 + st) + i) * (2 + st * 4), y = hz + 3 + rnd(i + 1300) * (gh - hz - 4), l = 4 + i % 6; if (clear(x, y, l)) r(i % 6 ? '#2c6474' : SUN, x, y, l, 1); }
+  for (let i = 0; i < 5; i++) {
+    const d = i % 2 ? 1 : -1, x = ((rnd(i + 40) * gw + d * t * (5 + i)) % (gw + 30) + gw + 30) % (gw + 30) - 15, y = gh - 8 - rnd(i + 60) * (gh - hz) * .45;
+    if (!clear(x - 8, y, 16)) continue;
+    oval(r, BOX[i % 4], x, y, 5, 3); r(BOX[i % 4], x - d * 6 - 1, y - 3, 3, 6); r(INK, x + d * 2, y - 1);
+  }
+  for (let i = 0; i < 9; i++) { const y = gh - (t * (5 + i % 3) + i * 17) % (gh - hz - 6), x = rnd(i + 80) * gw + Math.sin(t + i) * 2; if (clear(x, y, 2)) r('#8fd0d6', x, y, 1 + i % 2, 1 + i % 2); }
+  // Dock and working crane
+  const small = gw < 200, dw = small ? 18 : 46;
+  r(INK, 0, hz - 3, dw, 10); const top = hz - 37;
+  r(INK, 4, top, 3, 36); r(INK, dw - 12, top, 3, 36); r(ROSE, 0, top - 3, dw + 26, 4); r(INK, 0, top + 1, dw + 26, 1);
+  const cyc = (t * .12) % 1, out = Math.sin(cyc * Math.PI), tx = 8 + out * (dw + 6), rope = 5 + (1 - Math.abs(out - .5) * 2) * 6;
+  r(CREAM, tx + 5, top + 2, 1, rope); if (cyc < .5) crate(r, tx, top + 2 + rope, BOX[Math.floor(t * .12) % 4]);
+  // Ship
+  const s0 = dw + 6, s1 = Math.max(s0 + 8, gw - 122), sx = s0 + W.ship * (s1 - s0), sy = hz - 2 + Math.round(Math.sin(t * (1.4 + st * 2)) * (1 + st * 2));
+  const tilt = x => st ? Math.round((x / 76 - .5) * Math.sin(t * 2) * 6 * st) : 0;
+  for (let x = 0; x < 80; x++) { const cut = x < 4 ? x * 2.5 : x > 70 ? (80 - x) : 10; r(INK, sx + x, sy + tilt(x), 1, Math.min(9, cut)); if (cut >= 9) r('#C95F5F', sx + x, sy + 9 + tilt(x), 1, 2); }
+  [3, 5, 4, 4, 2].forEach((n, c) => { for (let k = 0; k < n; k++) crate(r, sx + 18 + c * 11, sy - 6 - k * 6 + tilt(22 + c * 11), BOX[(c * 3 + k) % 4]); });
+  const b = tilt(8); r(INK, sx + 3, sy - 27 + b, 13, 27); r(CREAM, sx + 4, sy - 26 + b, 11, 26);
+  [0, 6, 12, 18].forEach(d => { r(W.broken ? '#6b5a6e' : SUN, sx + 6, sy - 23 + d + b, 3, 3); r(W.broken ? '#6b5a6e' : SUN, sx + 11, sy - 23 + d + b, 2, 3); });
+  r(ROSE, sx + 7, sy - 33 + b, 5, 6);
+  if (W.ship !== W.target) for (let i = 0; i < 5; i++) r('#9a86a6', sx + 7 - i * 6, sy - 38 - i * 3 + Math.sin(t * 4 + i), 4 + i, 3);
+  // Rain
+  if (st > .1) for (let i = 0; i < gw * .6 * st; i++) r('#8fa6c4', (i * 53 - t * 22 + 9999) % gw, (i * 37 + t * 90) % gh, 1, 4);
+}
+
+/* ---------- EDIT YOUR SKILLS HERE ----------
+   [name, level, where you used it]   level: good | learn | next
+   good = you can explain and do it without help. The key hides levels you don't use. */
+const SKILLS = [
+  { group: 'Linux', pet: 'Linux', items: [['Linux', 'learn', 'Both Pulse servers run on it'], ['Nginx', 'learn', 'Serves the Pulse status page'], ['Bash', 'learn', 'Scripts for Pulse'], ['SSH keys', 'learn', 'The Pulse deploy key can only deploy, roll back or show status']] },
+  { group: 'Containers', pet: 'Docker', items: [['Docker', 'learn', 'Every part of Pulse runs in a container'], ['Compose', 'learn', 'Runs the whole Pulse stack'], ['Registry', 'learn', 'Stores the Pulse images privately'], ['Kubernetes', 'next', 'Plan: Retail Store on Kubernetes'], ['Helm', 'next', 'Plan: package the Retail Store']] },
+  { group: 'CI/CD', pet: 'CI/CD', items: [['GitHub', 'learn', 'A push starts the Pulse pipeline'], ['Jenkins', 'learn', 'Tests, builds and deploys Pulse'], ['Trivy', 'learn', 'Scans every Pulse image for security problems'], ['GitHub Actions', 'next', 'Plan: the pipeline for FastAPI on AWS'], ['Argo CD', 'next', 'Plan: update the cluster from Git']] },
+  { group: 'Monitoring', pet: 'Monitoring', items: [['Prometheus', 'learn', 'Collects numbers from Pulse, with 7 alert rules'], ['Grafana', 'learn', 'Dashboard for Pulse'], ['Alertmanager', 'learn', 'Sends an alert when Pulse breaks']] },
+  { group: 'Servers', pet: 'Cloud', items: [['Ansible', 'next', 'Used in an earlier lab. Plan: set up the servers for FastAPI on AWS'], ['Terraform', 'next', 'Plan: create the servers for FastAPI on AWS'], ['AWS', 'next', 'Plan: run the FastAPI app in the cloud']] },
+  { group: 'Code', pet: 'Kubernetes', items: [['PostgreSQL', 'learn', 'The Pulse database'], ['Python', 'next', 'Plan: backup and restore scripts']] },
+];
+
+/* ---------- EDIT YOUR PROJECTS HERE ----------
+   find: what floats out of the chest: app | robot | ship.  Leave a link empty ('') to hide it.
+   status: a small label beside the name. note: shown when there is no link. */
+const PROJECTS = [
+  { name: 'Pulse', find: 'app', status: 'Building now', problem: 'Website owners need to know quickly when their site stops working, before customers complain.', built: 'An uptime checker with a status page, a Jenkins pipeline that releases it, and monitoring on a second server. I run it and approve the releases. An AI assistant wrote most of the code.', ships: 'Push, test, scan, smoke test, staging, then I approve production. If a deploy fails, the old version comes back.', result: '351 tests passed. A production rollback took 25 seconds in a test. In staging, a test alert came 1 minute 46 seconds after a planned failure.', tools: ['Docker', 'Jenkins', 'Trivy', 'Prometheus', 'Grafana', 'Nginx', 'PostgreSQL', 'Bash'], code: '', live: '', note: 'Runs in my private lab' },
+  { name: 'FastAPI on AWS', find: 'robot', status: 'Planned', problem: 'Setting up servers and releases by hand is slow, risky and hard to repeat.', built: 'Take an open-source app and write its containers, pipeline, server setup and cloud infrastructure. Then add tested backups, monitoring and a planned failure.', ships: 'GitHub Actions tests, builds and scans. Terraform creates the AWS servers and Ansible sets them up. Staging first, then I approve production.', result: 'Not started yet. I will measure the time to rebuild everything, roll back and restore a backup.', tools: ['Terraform', 'AWS', 'GitHub Actions', 'Ansible', 'Docker', 'Python', 'PostgreSQL', 'Prometheus'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
+  { name: 'Retail Store on Kubernetes', short: 'Retail Store', find: 'ship', status: 'Planned', problem: 'Updates and server failures can stop an online shop for its customers.', built: 'Write the Kubernetes files for an open-source shop with five services, then turn them into a Helm chart.', ships: 'Git holds the version that should run, and Argo CD updates the cluster to match.', result: 'Not started yet. I will count failed requests during an update, then switch off a server and time the recovery.', tools: ['Kubernetes', 'Helm', 'Argo CD', 'Docker'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
+];
+/* Put resume.pdf beside this file, then write 'resume.pdf' here. Empty hides every resume link. */
+const RESUME = '';
+const LEVEL = { good: 'Comfortable', learn: 'Building with now', next: 'Up next' };
+document.querySelectorAll('.key li').forEach(li => li.hidden = !SKILLS.some(g => g.items.some(i => i[1] === li.className)));
+
+/* ---------- Creatures: name: [label, draw, action] ---------- */
+const CW = 120, CH = 88;
+const oct = ['....####','..######','.#######','.#######','########','###ww###','###wk###','########','.#######','..######'];
+const peng = ['....###','...####','..##ww#','..#wwkw','..#wwwo','..##wwo','.###www','###wwww','###wwww','#.#wwww','..#wwww','..##www','..ooo..'];
+let ping = 0, boxes = 4, spout = 0, servers = 1, typed = 0;
+const REPL = 9, fish = Array.from({ length: REPL }, (_, i) => ({ i, off: 0, dead: 0 }));
+const fishPos = (f, t) => [22 + (f.i % 3) * 30 + Math.sin(t * .8) * 8 - f.off + (f.i > 2 && f.i < 6 ? 8 : 0), 20 + Math.floor(f.i / 3) * 22 + Math.sin(t * 1.4 + f.i) * 3];
+const PETS = {
+  'Monitoring': ['Anglerfish: check the light',
+    (r, t) => { const y = 56 + Math.round(Math.sin(t) * 2), hot = ping > 0, lx = 22, ly = y - 34 + Math.round(Math.sin(t * 1.5) * 2);
+      if (hot || Math.floor(t * 1.5) % 3) { oval(r, '#4a4a3c', lx, ly, hot ? 15 : 9, hot ? 15 : 9); oval(r, '#8a6f45', lx, ly, hot ? 10 : 6, hot ? 10 : 6); }
+      oval(r, hot ? CREAM : SUN, lx, ly, 3, 3); for (let i = 0; i < 26; i++) r('#6a5a94', lx + 3 + i, ly - 2 - Math.sin(i / 25 * 2.4) * 6 + (i > 16 ? (i - 16) * 1.9 : 0), 2, 2);
+      oval(r, '#5a4a86', 64, y, 30, 19); r('#5a4a86', 90, y - 4, 10, 8); r('#6a5a94', 98, y - 13, 8, 10); r('#6a5a94', 98, y + 3, 8, 10); r('#6a5a94', 62, y + 2, 14, 7);
+      r(INK, 34, y + 4, 24, 7); for (let i = 0; i < 5; i++) { r(CREAM, 36 + i * 5, y + 4, 2, 3); r(CREAM, 38 + i * 4, y + 8, 2, 3); }
+      r(CREAM, 46, y - 9, 7, 7); r(INK, 46, y - 7, 4, 4); },
+    () => { ping = 1; setTimeout(() => ping = 0, 900); Sound.tone(1175, .5, 'sine', .16); }],
+  'CI/CD': ['Octopus: run the demo deploy',
+    (r, t) => {
+      for (let a = 0; a < 6; a++) { let x = 0; const base = 46 + a * 5.4, dir = a - 2.5;
+        for (let i = 0; i < 40; i++) { x = base - 1 + dir * i * .34 + Math.sin(i * .28 + t * 2 + a) * 2.2 * Math.min(1, i / 8); r(a % 2 ? '#c96f78' : ROSE, x, 32 + i, 4, 1); }
+        const on = a < W.stage; r(INK, x - 3, 71, 10, 10); r(on ? AQUA : '#355469', x - 2, 72, 8, 8); if (on) { r(INK, x, 76, 2, 2); r(INK, x + 2, 74, 2, 2); } }
+      g2(r, oct, 44, 14, { '#': ROSE, w: CREAM, k: INK }, 2);
+    }, () => run('deploy')],
+  'Docker': ['Whale: add a container',
+    (r, t) => { const y = 58 + Math.round(Math.sin(t) * 2);
+      for (let i = 0; i < boxes; i++) crate(r, 34 + (i % 4) * 13, y - 23 - Math.floor(i / 4) * 8, BOX[i % 4], 13, 8);
+      oval(r, '#4f86c6', 58, y, 40, 17); r('#4f86c6', 92, y - 8, 14, 7); r('#4f86c6', 102, y - 18, 6, 14); r('#4f86c6', 96, y - 22, 7, 6); r('#4f86c6', 107, y - 22, 7, 6);
+      for (let v = 6; v < 16; v++) { const w = 34 * Math.sqrt(1 - v * v / 300); r('#cfe4f2', 54 - w * .8, y + v, w * 1.5, 1); }
+      r(INK, 29, y - 4, 4, 4); r(CREAM, 29, y - 4, 2, 2); r('#3b6ba6', 50, y + 6, 14, 5);
+      if (spout > 0) for (let i = 0; i < 9; i++) r(AQUA, 22 + (i % 3) * 4 - 4 * (i % 2), y - 20 - ((i * 5 + t * 30) % 22), 2, 3); },
+    o => { boxes = boxes >= 12 ? 1 : boxes + 1; spout = 1; setTimeout(() => spout = 0, 900); Sound.tone(150, .7, 'sine', .3, 0, 420); o(`docker ps: ${boxes} container${boxes > 1 ? 's' : ''} running`); }],
+  'Kubernetes': ['Fish: catch one',
+    (r, t) => fish.forEach(f => { if (f.dead) return; if (f.off) f.off = calm ? 0 : Math.max(0, f.off - 6); const [x, y] = fishPos(f, t), c = BOX[f.i % 4];
+      oval(r, c, x, y, 8, 5); r(c, x - 12, y - 4, 3, 9); r(c, x - 9, y - 2, 3, 5); r(INK, x + 3, y - 2, 2, 2); }),
+    (o, e, cv) => { const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * CW, py = (e.clientY - b.top) / b.height * CH, live = fish.filter(f => !f.dead); if (!live.length) return;
+      const f = e.detail === 0 ? live[0] : live.map(f => [f, Math.hypot(fishPos(f, now)[0] - px, fishPos(f, now)[1] - py)]).sort((a, b) => a[1] - b[1])[0][0];
+      const say = () => o(`${fish.filter(f => !f.dead).length} of ${REPL} replicas running`);
+      f.dead = 1; Sound.tone(500, .15, 'square', .06, 0, 120); say(); setTimeout(() => { f.dead = 0; f.off = 90; Sound.tone(400, .12, 'square', .05, 0, 800); say(); }, 1400); }],
+  'Cloud': ['Jellyfish: add a server',
+    (r, t) => { const y = 24 + Math.round(Math.sin(t * 1.2) * 3);
+      for (let i = 0; i < 4; i++) { const on = i < servers, x = 22 + i * 22; for (let k = 0; k < 38; k++) r(on ? '#b79be0' : '#3b3f63', 48 + i * 8 + (x - 48 - i * 8 + 6) * k / 38 + Math.sin(k * .3 + t * 2 + i) * 1.5, y + 10 + k * (64 - y - 10) / 38, 2, 2);
+        r(INK, x, 64, 16, 18); r(on ? '#d9c8f5' : '#2a3350', x + 1, 65, 14, 16); [0, 5, 10].forEach(d => { r(INK, x + 3, 67 + d, 10, 3); if (on) r((d + Math.floor(t * 2)) % 3 ? AQUA : SUN, x + 10, 68 + d, 2, 1); }); }
+      oval(r, '#b79be0', 60, y, 25, 13); oval(r, '#b79be0', 44, y + 5, 14, 8); oval(r, '#b79be0', 77, y + 5, 14, 8); r('#d9c8f5', 48, y - 7, 12, 3); r(INK, 53, y + 2, 3, 4); r(INK, 65, y + 2, 3, 4); },
+    o => { servers = (servers + 1) % 5; const up = servers > 0; Sound.tone(up ? 500 + servers * 90 : 500, .4, 'sine', .16, 0, up ? 800 + servers * 90 : 120); o(up ? `terraform apply: ${servers} server${servers > 1 ? 's' : ''} up` : 'terraform destroy: all gone, no bill'); }],
+  'Linux': ['Penguin: say hello',
+    (r, t) => { r(INK, 60, 24, 50, 36); r('#cfc4b4', 61, 25, 48, 34); r('#14231f', 64, 28, 42, 26); r(INK, 80, 60, 10, 6); r('#cfc4b4', 70, 66, 30, 4);
+      ['#a9f0d1', AQUA, SUN, '#a9f0d1'].forEach((c, i) => { if (i <= typed) for (let k = 0; k < 4 + (i * 3) % 4; k++) r(c, 67 + k * 5, 31 + i * 5, 3 + k % 2, 2); }); if (Math.floor(t * 2) % 2) r(CREAM, 67, 31 + Math.min(4, typed + 1) * 5, 3, 3);
+      g2(r, peng, 12, 30 + (Math.floor(t * 1.5) % 6 ? 0 : -1), { '#': '#4a5a94', w: CREAM, k: INK, o: SUN }, 3); },
+    o => { typed = (typed + 1) % 4; Sound.tone(700, .1, 'sawtooth', .06, 0, 420); setTimeout(() => Sound.tone(620, .16, 'sawtooth', .06, 0, 360), 130); o(['whoami: root of all good things','uptime: 42 days (sample)','systemctl status: active','tail -f: all quiet down here'][typed]); }],
+};
+function g2(r, rows, x, y, pal, k) { mirror((c, i, j) => r(c, x + (i - x) * k, y + (j - y) * k, k, k), rows, x, y, pal); }
+const pets = SKILLS.map(({ group, pet, items }) => {
+  const el = (t, p, x) => { const e = document.createElement(t); if (x) e.textContent = x; p.append(e); return e; };
+  const [label, draw, act] = PETS[pet], box = el('div', $('yard')); box.className = 'group';
+  const b = el('button', box); b.type = 'button'; b.className = 'pet'; b.setAttribute('aria-label', label);
+  const c = el('canvas', b); c.width = CW; c.height = CH; b.onclick = e => act(() => {}, e, c);
+  el('h3', box, group); const ul = el('ul', box);
+  items.forEach(([name, level, where]) => { const k = el('button', el('li', ul), name); k.type = 'button'; k.className = 'crate ' + level; k.setAttribute('aria-pressed', false);
+    k.setAttribute('aria-label', `${name}, ${LEVEL[level]}`);
+    k.onclick = () => { document.querySelectorAll('.crate').forEach(x => x.setAttribute('aria-pressed', x === k)); $('info').textContent = `${name} / ${LEVEL[level]} / ${where}`; }; });
+  const pt = { c, r: pen(c.getContext('2d')), draw, on: false };
+  new IntersectionObserver(([e]) => pt.on = e.isIntersecting).observe(c); return pt;
+});
+
+/* ---------- Anchor: follows the visitor down and lands on the skills panel ---------- */
+mirror(pen($('hook').getContext('2d')), ['.....##','....#..','.....##','......#','...####','......#','......#','......#','#.....#','##....#','.##...#','..#####','....###'], 0, 0, { '#': CREAM });
+{ const r = pen($('buoy').getContext('2d')); oval(r, INK, 7, 5, 7, 4); oval(r, ROSE, 7, 5, 6, 3); r(CREAM, 2, 5, 10, 2); r(SUN, 6, 0, 2, 2); }
+let landed = false;
+function anchor() {
+  const m = document.querySelector('main').getBoundingClientRect(), say = document.querySelector('.say').getBoundingClientRect(), wide = innerWidth > 820;
+  const start = $('dock').offsetTop - 56, end = document.querySelector('.key').getBoundingClientRect().top - m.top - 2;
+  const y = Math.max(start + 90, Math.min(end, innerHeight * .74 - m.top)), hit = y >= end - 1;
+  $('line').style.cssText = `left:${wide ? say.left - 28 : m.width - 22}px;top:${start}px;height:${y - start}px`;
+  if (hit && !landed) Sound.tone(90, .35, 'triangle', .3, 0, 45);
+  landed = hit;
+}
+$('drop').addEventListener('click', () => { for (let i = 0; i < 9; i++) setTimeout(() => Sound.tone(900 - i * 45, .04, 'square', .035), i * 60); });
+document.fonts.ready.then(() => { fit(); drawWorld(now); anchor(); });
+
+/* ---------- Treasure cave ---------- */
+const cave = $('cave'), cv = { w: 290, h: 92, x: 0, pick: 0, open: new Set([0]), lift: 1, on: false };
+const spot = i => cv.w * (i * 2 + 1) / 6;
+function fitCave() { const small = cave.parentNode.clientWidth < 700; cv.w = cave.width = small ? 136 : 290; cv.h = cave.height = small ? 92 : 92; cv.x = spot(cv.pick) + 13; drawCave(now); }
+const FIND = {
+  app: (r, x, y) => { r(INK, x - 10, y - 8, 20, 16); r(CREAM, x - 9, y - 7, 18, 14); r(ROSE, x - 9, y - 7, 18, 3); r(TEAL, x - 7, y - 2, 6, 7); r(INK, x + 1, y - 2, 6, 1); r(INK, x + 1, y + 1, 4, 1); r(SUN, x + 1, y + 3, 6, 2); },
+  robot: (r, x, y) => { r(INK, x - 1, y - 10, 2, 3); r(ROSE, x - 1, y - 11, 2, 2); r(INK, x - 9, y - 7, 18, 14); r('#8fa6c4', x - 8, y - 6, 16, 12); r(INK, x - 6, y - 4, 12, 5); r(AQUA, x - 4, y - 3, 3, 3); r(AQUA, x + 1, y - 3, 3, 3); r(INK, x - 4, y + 3, 8, 1); },
+  ship: (r, x, y) => { r(INK, x - 13, y + 1, 26, 4); r(INK, x - 10, y + 5, 20, 2); r('#C95F5F', x - 9, y + 6, 18, 1); r(CREAM, x - 10, y - 8, 5, 9); r(SUN, x - 9, y - 6, 2, 2); crate(r, x - 4, y - 5, ROSE, 7, 6); crate(r, x + 3, y - 5, TEAL, 7, 6); crate(r, x, y - 10, SUN, 7, 6); },
+};
+function drawCave(t) {
+  const g = cave.getContext('2d'), r = pen(g), { w, h } = cv, floor = h - 30; g.clearRect(0, 0, w, h);
+  // Ragged opening cut into the sand
+  for (let x = 0; x < w; x += 5) { const e = Math.min(x, w - 5 - x), top = 2 + Math.floor(rnd(x + 7) * 3) * 2 + (e < 20 ? (20 - e) * .7 : 0), bot = 2 * Math.floor(rnd(x + 90) * 2) + (e < 10 ? 8 - e * .6 : 0);
+    r('#b9773f', x, top - 2, 5, h - top - bot + 3); r('#1c1230', x, top, 5, h - top - bot); if (rnd(x + 31) > .72 && e > 20) { r('#b9773f', x + 1, top, 3, 5 + rnd(x) * 6); r('#b9773f', x + 2, top + 5, 1, 7); } }
+  for (let i = 0; i < w / 14; i++) { const x = 14 + rnd(i + 11) * (w - 28), y = 26 + rnd(i + 22) * 24; r('#2b1d45', x, y, 6, 2); }
+  // Eyes in the dark
+  if (Math.floor(t * 1.2) % 7) [[.335, 30], [.665, 38]].forEach(([k, y]) => { r(SUN, w * k, y, 2, 2); r(SUN, w * k + 5, y, 2, 2); });
+  r('#5b3a3a', 4, floor, w - 8, 2); r('#35223c', 4, floor + 2, w - 8, 24);
+  PROJECTS.forEach((p, i) => {
+    const x = Math.round(spot(i)), open = cv.open.has(i), sel = cv.pick === i && open, y = floor + 3;
+    if (sel) { g.globalAlpha = .13 + Math.sin(t * 2) * .03; for (let k = 0; k < 42; k++) r(SUN, x - 9 - k * .3, y - 14 - k, 18 + k * .6, 1); g.globalAlpha = 1; }
+    if (open) { r(INK, x - 16, y - 23, 32, 9); r('#7d4a30', x - 15, y - 22, 30, 7); r(SUN, x - 10, y - 22, 3, 7); r(SUN, x + 7, y - 22, 3, 7); }
+    r(INK, x - 17, y - 15, 34, 17); r('#9b5f3c', x - 16, y - 14, 32, 15); r('#7d4a30', x - 16, y - 7, 32, 1); r(SUN, x - 11, y - 14, 3, 15); r(SUN, x + 8, y - 14, 3, 15);
+    if (open) { r(INK, x - 15, y - 14, 30, 4); r('#ffe08a', x - 13, y - 13, 26, 3); r(SUN, x - 6, y - 15, 5, 2); r(SUN, x + 3, y - 15, 4, 2); }
+    else { r(INK, x - 17, y - 23, 34, 9); r('#b06d45', x - 15, y - 22, 30, 7); r(SUN, x - 11, y - 22, 3, 7); r(SUN, x + 8, y - 22, 3, 7); r(INK, x - 17, y - 15, 34, 1); }
+    r(INK, x - 3, y - 13, 6, 6); r(SUN, x - 2, y - 12, 4, 4); r(INK, x - 1, y - 11, 2, 2);
+    if (sel) { FIND[p.find](r, x, y - 20 - 14 * cv.lift + Math.sin(t * 2) * 1.5); for (let k = 0; k < 5; k++) if (Math.floor(t * 3 + k) % 3) r(CREAM, x - 18 + rnd(k + i * 9) * 36, y - 48 + rnd(k + 50) * 24); }
+  });
+  // Crab
+  const walk = Math.abs(cv.x - spot(cv.pick) - 13) > 1, s = walk ? Math.floor(t * 12) % 2 : 0, x = cv.x, y = floor + 1;
+  r(INK, x - 7, y - 3, 14, 8); r('#e8604c', x - 6, y - 2, 12, 6); r(CREAM, x - 4, y - 6, 3, 3); r(CREAM, x + 2, y - 6, 3, 3); r(INK, x - 3, y - 5); r(INK, x + 3, y - 5);
+  const up = !walk && Math.floor(t * 2) % 4 === 0 ? 3 : 0; r('#e8604c', x - 11, y - 3 - up, 4, 4); r('#e8604c', x + 7, y - 3 - up, 4, 4); [-6, -2, 2, 5].forEach((d, k) => r('#e8604c', x + d, y + 5 - (k % 2 === s && walk ? 1 : 0), 1, 3));
+}
+function stepCave() {
+  const to = spot(cv.pick) + 13, d = to - cv.x;
+  if (Math.abs(d) > 1) { cv.x = calm ? to : cv.x + Math.sign(d) * Math.min(Math.abs(d), cv.w / 24); if (Math.random() < .5) Sound.tone(260 + Math.random() * 80, .02, 'square', .03); if (Math.abs(to - cv.x) > 1) return; }
+  if (!cv.open.has(cv.pick)) { cv.open.add(cv.pick); cv.lift = 0; Sound.ok(); }
+  cv.lift = calm ? 1 : Math.min(1, cv.lift + .12);
+}
+const chestBtns = PROJECTS.map((p, i) => { const b = document.createElement('button'), n = document.createElement('span'); b.type = 'button'; n.textContent = p.short || p.name; b.append(n); b.onclick = () => showProject(i); $('chests').append(b); return b; });
+function showProject(i) {
+  const p = PROJECTS[i], el = (t, par, x) => { const e = document.createElement(t); if (x) e.textContent = x; par.append(e); return e; };
+  if (cv.pick !== i) { cv.pick = i; cv.lift = 0; }
+  chestBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const box = $('log'); box.replaceChildren();
+  const head = el('div', box); head.className = 'head'; const h = el('h3', head, p.name); if (p.status) el('span', h, p.status); const links = el('div', head); links.className = 'links';
+  [['View code', p.code], ['See it live', p.live]].forEach(([x, u]) => { if (u) el('a', links, x).href = u; }); if (p.note) el('span', links, p.note);
+  const dl = el('dl', box); [['Problem', p.problem], [p.status === 'Planned' ? 'The plan' : 'What I built', p.built], ['How it ships', p.ships], ['Result', p.result]].forEach(([a, b]) => { const d = el('div', dl); el('dt', d, a); el('dd', d, b); });
+  const ul = el('ul', box); p.tools.forEach(x => el('li', ul, x));
+}
+new IntersectionObserver(([e]) => cv.on = e.isIntersecting).observe(cave);
+
+/* ---------- Loop ---------- */
+let now = 0, heroOn = true, last = 0;
+new IntersectionObserver(([e]) => heroOn = e.isIntersecting).observe(hero);
+function frame(ms) {
+  requestAnimationFrame(frame); if (ms - last < 80) return; last = ms; now = calm ? 0 : ms / 1000;
+  W.ship = calm ? W.target : W.ship < W.target ? Math.min(W.target, W.ship + .015) : W.target;
+  const st = W.broken ? 1 : 0; W.storm = calm ? st * .4 : W.storm + Math.sign(st - W.storm) * Math.min(.08, Math.abs(st - W.storm));
+  if (heroOn) drawWorld(now);
+  if (cv.on) { stepCave(); drawCave(now); }
+  pets.forEach(p => { if (p.on) { p.c.getContext('2d').clearRect(0, 0, CW, CH); p.draw(p.r, now); } });
+}
+new ResizeObserver(() => { fit(); drawWorld(now); anchor(); }).observe(hero); fit(); showProject(0); new ResizeObserver(fitCave).observe(cave.parentNode); fitCave(); requestAnimationFrame(frame);
+function dive() { const b = $('skills').getBoundingClientRect(), e = $('bed').getBoundingClientRect(), h = innerHeight * .6, d = Math.max(0, Math.min(1, (h - b.top) / (e.top - b.top))); $('depth').textContent = d ? `Depth: ${Math.round(d * 50)} m` : 'Surface'; Sound.depth(d); anchor(); }
+addEventListener('scroll', dive, { passive: true }); dive();
+Sound.onChange(({ song }) => { Sound.waves(!!song); dive(); });
+
+/* ---------- Terminal ---------- */
+const out = $('out'), cmd = $('cmd'), hist = []; let at = 0, busy = false;
+const print = (x, c) => { const d = document.createElement('div'); d.textContent = x; if (c) d.className = c; out.append(d); out.scrollTop = out.scrollHeight; };
+const invite = (x, to) => { const d = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.textContent = x; b.onclick = () => to ? document.querySelector(to).scrollIntoView() : $('drop').click(); d.append(b); out.append(d); out.scrollTop = out.scrollHeight; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const STAGES = ['lint','test','build','scan','push','deploy'];
+async function job(f) { if (busy) return print('Something is already running. One moment.', 'bad'); busy = true; try { await f(); } finally { busy = false; } }
+const C = {
+  help: () => print('deploy   send the ship out\nbreak    cause an outage\nfix      roll back and recover\nskills   what I can do\nprojects what I have built\nwhoami   about me\ncontact  reach me\n' + (RESUME ? 'resume   open my resume\n' : '') + 'dive     jump to my skills\nmusic    play or stop\nclear    clean up'),
+  whoami: () => print('Harsh Sarvaiya. I build it, ship it, keep it running.'),
+  skills: () => print(SKILLS.map(g => g.group.padEnd(12) + g.items.map(([n, l]) => n + (l === 'good' ? '' : l === 'learn' ? ' (now)' : ' (next)')).join(', ')).join('\n')),
+  projects: () => { PROJECTS.forEach((p, i) => print(`${i + 1}. ${p.name.padEnd(27)} ${p.status === 'Planned' ? 'planned' : p.tools.slice(0, 3).join(', ')}`)); invite('Open the treasure cave', '#projects'); },
+  contact: () => print('mail      harshsarvaiya.dev@gmail.com\nlinkedin  linkedin.com/in/harsh-sarvaiya4\ngithub    github.com/HarshSarvaiya4'),
+  resume: () => { print('Opening my resume'); window.open(RESUME, '_blank', 'noopener'); },
+  dive: () => { print('Hold your breath.'); $('drop').click(); },
+  music: () => Sound.song ? Sound.stop() : Sound.play('k8s'),
+  clear: () => out.replaceChildren(),
+  deploy: () => job(async () => {
+    if (W.broken) { print('Blocked: there is an outage. Run "fix" first.', 'bad'); return Sound.error(); }
+    W.ship = W.target = W.stage = 0; Sound.horn(); print('Demo pipeline started');
+    for (const [i, s] of STAGES.entries()) { await wait(750); W.stage = i + 1; W.target = W.stage / 6; print(`[ok] ${s}`, 'ok'); Sound.tone(300 + i * 70, .09); }
+    Sound.ok(); print('Delivered.'); invite('See what the containers hold');
+  }),
+  break: () => job(async () => { if (W.broken) return print('It is already broken.', 'bad'); W.broken = true; Sound.tone(160, 1.1, 'sawtooth', .08, 0, 60); print('ALERT  lighthouse is down', 'bad'); await wait(700); print('ALERT  harbour has no power', 'bad'); Sound.error(); print('You are on call. Run "fix".'); }),
+  fix: () => job(async () => { if (!W.broken) return print('Nothing to fix. Try "break" first.');
+    for (const s of ['reading the logs','found it: bad release','rolling back']) { print(s + '...'); Sound.key(); await wait(700); }
+    W.broken = false; Sound.ok(); print('[ok] lights are back on', 'ok'); invite('See the skills behind that fix'); }),
+};
+if (RESUME) document.querySelectorAll('.cv').forEach(e => { e.hidden = false; (e.matches('a') ? e : e.querySelector('a')).href = RESUME; }); else delete C.resume;
+function run(raw) { const s = raw.trim(); if (!s) return; print('harbour:~$ ' + s, 'c'); hist.push(s); at = hist.length; const k = s.toLowerCase(); if (Object.hasOwn(C, k)) C[k](); else { print(`${s}: command not found. Try "help".`, 'bad'); Sound.error(); } }
+$('f').onsubmit = e => { e.preventDefault(); run(cmd.value); cmd.value = ''; };
+cmd.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(hist.length, at + (e.key === 'ArrowUp' ? -1 : 1))); cmd.value = hist[at] || ''; } else if (!e.repeat) Sound.key(); });
+[['deploy','hot'],['break','bad'],['fix'],['dive'],['help']].forEach(([c, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (k || ''); b.textContent = c; b.onclick = () => run(c); $('chips').append(b, ' '); });
+print('All systems calm tonight.'); print('Try "deploy", then "break".');
+// One quiet nudge if the visitor has not scrolled or used the terminal
+setTimeout(() => { if (scrollY < 40 && !hist.length) invite('Something moved under the ship. Take a look?'); }, 9000);
+</script></body></html>
