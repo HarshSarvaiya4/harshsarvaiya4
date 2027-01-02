@@ -26,7 +26,7 @@ push → test → build → scan → smoke test → staging → I approve → pr
 - **25 seconds** to roll back production in a test
 - **90 MB to 32 MB** for the status page image
 
-I run it and make the release decisions. An AI assistant wrote most of the code, and I'm learning how each part works.
+I built Pulse with AI help. I run it, approve the releases, and I'm learning to rebuild each part myself.
 
 ## On my desk
 

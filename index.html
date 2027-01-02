@@ -124,7 +124,7 @@ a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
     <div class="dock" id="dock">
       <div class="term">
         <div id="out" role="log" aria-live="polite" tabindex="0" aria-label="Terminal output"></div>
-        <form id="f"><label for="cmd">harbour:~$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+        <form id="f"><label for="cmd" id="ps">harbour:~$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
         <div id="chips"></div>
       </div>
       <div class="say"><p>Users see the ship. The real work is down here.</p><a class="btn hot big" id="drop" href="#skills">Drop anchor, see my skills</a></div>
@@ -262,7 +262,7 @@ const SKILLS = [
    Leave a link empty ('') to hide it.
    status: a small label beside the name. note: shown when there is no link. */
 const PROJECTS = [
-  { name: 'Pulse', status: 'Building now', problem: 'Website owners need to know quickly when their site stops working, before customers complain.', built: 'An uptime checker with a status page, a Jenkins pipeline that releases it, and monitoring on a second server. I run it and approve the releases. An AI assistant wrote most of the code.', ships: 'Push, test, scan, smoke test, staging, then I approve production. If a deploy fails, the old version comes back.', result: '351 tests passed. A production rollback took 25 seconds in a test. In staging, a test alert came 1 minute 46 seconds after a planned failure.', tools: ['Docker', 'Jenkins', 'Trivy', 'Prometheus', 'Grafana', 'Nginx', 'PostgreSQL', 'Bash'], code: '', live: '', note: 'Runs in my private lab' },
+  { name: 'Pulse', status: 'Building now', problem: 'Website owners need to know quickly when their site stops working, before customers complain.', built: 'An uptime checker with a status page, a Jenkins pipeline that releases it, and monitoring on a second server. I built it with AI help, and I run it and approve the releases.', ships: 'Push, test, scan, smoke test, staging, then I approve production. If a deploy fails, the old version comes back.', result: '351 tests passed. A production rollback took 25 seconds in a test. In staging, a test alert came 1 minute 46 seconds after a planned failure.', tools: ['Docker', 'Jenkins', 'Trivy', 'Prometheus', 'Grafana', 'Nginx', 'PostgreSQL', 'Bash'], code: '', live: '', note: 'Runs in my private lab' },
   { name: 'FastAPI on AWS', status: 'Planned', problem: 'Setting up servers and releases by hand is slow, risky and hard to repeat.', built: 'Take an open-source app and write its containers, pipeline, server setup and cloud infrastructure. Then add tested backups, monitoring and a planned failure.', ships: 'GitHub Actions tests, builds and scans. Terraform creates the AWS servers and Ansible sets them up. Staging first, then I approve production.', result: 'Not started yet. I will measure the time to rebuild everything, roll back and restore a backup.', tools: ['Terraform', 'AWS', 'GitHub Actions', 'Ansible', 'Docker', 'Python', 'PostgreSQL', 'Prometheus'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
   { name: 'Retail Store on Kubernetes', short: 'Retail Store', status: 'Planned', problem: 'Updates and server failures can stop an online shop for its customers.', built: 'Write the Kubernetes files for an open-source shop with five services, then turn them into a Helm chart.', ships: 'Git holds the version that should run, and Argo CD updates the cluster to match.', result: 'Not started yet. I will count failed requests during an update, then switch off a server and time the recovery.', tools: ['Kubernetes', 'Helm', 'Argo CD', 'Docker'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
 ];
@@ -385,7 +385,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const STAGES = ['lint','test','build','scan','push','deploy'];
 async function job(f) { if (busy) return print('Something is already running. One moment.', 'bad'); busy = true; try { await f(); } finally { busy = false; } }
 const C = {
-  help: () => print('deploy   send the ship out\nbreak    cause an outage\nfix      roll back and recover\nskills   what I can do\nprojects what I have built\nexperience where I have worked\nwhoami   about me\ncontact  reach me\n' + (RESUME ? 'resume   open my resume\n' : '') + 'dive     jump to my skills\nmusic    play or stop\nclear    clean up'),
+  help: () => print('me       whoami, skills, projects, experience, contact' + (RESUME ? ', resume' : '') + '\nharbour  deploy, break, fix, dive, music\nlinux    ls, cd, cat, pwd, tree, echo, date, uptime, ps, history, clear\ndevops   docker ps, git status, git log, kubectl get pods\nTry "cat projects/pulse.md". Tab completes words.'),
   whoami: () => print('Harsh Sarvaiya. I build it, ship it, keep it running.'),
   skills: () => print(SKILLS.map(g => g.group.padEnd(12) + g.items.map(([n, l]) => n + (l === 'good' ? '' : l === 'learn' ? ' (now)' : ' (next)')).join(', ')).join('\n')),
   projects: () => { PROJECTS.forEach((p, i) => print(`${i + 1}. ${p.name.padEnd(27)} ${p.status === 'Planned' ? 'planned' : p.tools.slice(0, 3).join(', ')}`)); invite('See my projects', '#projects'); },
@@ -406,10 +406,47 @@ const C = {
     for (const s of ['reading the logs','found it: bad release','rolling back']) { print(s + '...'); Sound.key(); await wait(700); }
     W.broken = false; Sound.ok(); print('[ok] lights are back on', 'ok'); invite('See the skills behind that fix'); }),
 };
+/* Everyday commands over a tiny read-only file system, filled from SKILLS and PROJECTS above */
+const slug = p => (p.short || p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.md';
+const FILES = { 'about.txt': () => C.whoami(), 'skills.txt': () => C.skills(), 'experience.log': () => C.experience(), 'contact.txt': () => C.contact(), projects: Object.fromEntries(PROJECTS.map(p => [slug(p), () => print(`# ${p.name} (${p.status})\nProblem: ${p.problem}\n${p.status === 'Planned' ? 'Plan' : 'Built'}: ${p.built}\nShips: ${p.ships}\nResult: ${p.result}\nTools: ${p.tools.join(', ')}`)])) };
+let cwd = [];
+const oops = x => { print(x, 'bad'); Sound.error(); };
+const walk = arg => { const at = /^[~/]/.test(arg) ? [] : [...cwd]; for (const x of arg.replace(/^~/, '').split('/')) { if (x === '..') at.pop(); else if (x && x !== '.') at.push(x); } return at; };
+const look = at => at.reduce((n, x) => n && typeof n === 'object' && Object.hasOwn(n, x) ? n[x] : undefined, FILES);
+const names = n => Object.entries(n).map(([k, v]) => typeof v === 'object' ? k + '/' : k);
+const path = at => ['~', ...at].join('/');
+Object.assign(C, {
+  ls: a => { const to = a.find(x => x[0] !== '-') || '.', n = look(walk(to)); n ? print(typeof n === 'object' ? names(n).join('   ') : to) : oops(`ls: ${to}: no such file or folder`); },
+  cd: ([to = '~']) => { const at = walk(to), n = look(at); if (!n) return oops(`cd: ${to}: no such folder`); if (typeof n !== 'object') return oops(`cd: ${to}: that is a file. Try "cat ${to}".`); cwd = at; $('ps').textContent = `harbour:${path(cwd)}$`; },
+  cat: ([f]) => { if (!f) return oops('cat: which file? Try "ls" to see them.'); const n = look(walk(f)); !n ? oops(`cat: ${f}: no such file`) : typeof n === 'object' ? oops(`cat: ${f}: that is a folder. Try "ls ${f}".`) : n(); },
+  pwd: () => print(['', 'home', 'harsh', ...cwd].join('/')),
+  tree: () => print('~\n' + Object.entries(FILES).map(([k, v]) => typeof v === 'object' ? `|- ${k}/\n` + Object.keys(v).map(x => `|  |- ${x}`).join('\n') : `|- ${k}`).join('\n')),
+  echo: a => print(a.join(' ').replace(/^(["'])(.*)\1$/, '$2') || ' '),
+  date: () => print(new Date().toString()),
+  uptime: () => { const m = Math.floor(performance.now() / 60000); print(`You have been in the harbour for ${m ? m + ' min' : Math.floor(performance.now() / 1000) + ' sec'}. Lights: ${W.broken ? 'out' : 'on'}.`); },
+  ps: () => print(`PID  NAME        STATE (demo)\n1    lighthouse  ${W.broken ? 'down' : 'running'}\n7    crane       ${W.broken ? 'down' : 'running'}\n12   ship        ${W.ship !== W.target ? 'sailing' : 'docked'}\n23   moon        ${Sound.song ? 'playing music' : 'idle'}`),
+  history: () => print(hist.map((x, i) => `${String(i + 1).padStart(3)}  ${x}`).join('\n')),
+  docker: ([a = '']) => a === 'ps' ? print(`NAME        STATUS (demo)\nlighthouse  ${W.broken ? 'Exited (1)' : 'Up, healthy'}\ncrane       ${W.broken ? 'Exited (1)' : 'Up, healthy'}\nship        Up, carrying ${PROJECTS.length} projects`) : oops('This harbour only knows "docker ps".'),
+  git: ([a = '']) => { if (a === 'status') return print('On branch main\nNothing to commit, everything is shipped.'); if (a !== 'log') return oops('This harbour only knows "git status" and "git log".');
+    print('The real history of this site is on GitHub:'); const d = document.createElement('div'), l = document.createElement('a'); Object.assign(l, { href: 'https://github.com/HarshSarvaiya4/harshsarvaiya4/commits/main', target: '_blank', rel: 'noopener', textContent: 'Open the commit log' }); d.append(l); out.append(d); out.scrollTop = out.scrollHeight; },
+  kubectl: () => { print('No pods yet. Kubernetes is up next on my list.'); invite('See the plan', '#projects'); },
+  sudo: () => oops('Nice try. Guests can look around, but the captain keeps the keys.'),
+  rm: () => oops('rm: permission denied. This harbour is read-only.'),
+  exit: () => { print('The only way out is down.'); invite('Dive to my skills'); },
+});
+C.ll = C.ls;
+const words = () => { const v = cmd.value, parts = v.split(/\s+/), last = parts.at(-1); if (parts.length < 2) return [last, Object.keys(C)];
+  if (parts[0] === 'docker') return [last, ['ps']]; if (parts[0] === 'git') return [last, ['status', 'log']];
+  const cut = last.lastIndexOf('/') + 1, n = look(walk(last.slice(0, cut) || '.')); return [last, n && typeof n === 'object' ? names(n).map(x => last.slice(0, cut) + x) : []]; };
+function complete() { const [last, all] = words(), hit = all.filter(x => x.startsWith(last)); if (!hit.length) return false;
+  let same = hit[0]; for (const x of hit) while (!x.startsWith(same)) same = same.slice(0, -1);
+  if (hit.length > 1 && same === last) print(hit.join('   ')); cmd.value = cmd.value.slice(0, cmd.value.length - last.length) + same + (hit.length === 1 && !same.endsWith('/') ? ' ' : ''); return true; }
 if (RESUME) document.querySelectorAll('.cv').forEach(e => { e.hidden = false; (e.matches('a') ? e : e.querySelector('a')).href = RESUME; }); else delete C.resume;
-function run(raw) { const s = raw.trim(); if (!s) return; print('harbour:~$ ' + s, 'c'); hist.push(s); at = hist.length; const k = s.toLowerCase(); if (Object.hasOwn(C, k)) C[k](); else { print(`${s}: command not found. Try "help".`, 'bad'); Sound.error(); } }
+function run(raw) { const s = raw.trim(); if (!s) return; print($('ps').textContent + ' ' + s, 'c'); const line = out.lastChild; hist.push(s); at = hist.length; const [k, ...a] = s.split(/\s+/), name = k.toLowerCase(); if (Object.hasOwn(C, name)) C[name](a); else oops(`${k}: command not found. Try "help".`);
+  // Long answers start at the top
+  if (line.isConnected) out.scrollTop = Math.min(out.scrollHeight, line.offsetTop - out.offsetTop); }
 $('f').onsubmit = e => { e.preventDefault(); run(cmd.value); cmd.value = ''; };
-cmd.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(hist.length, at + (e.key === 'ArrowUp' ? -1 : 1))); cmd.value = hist[at] || ''; } else if (!e.repeat) Sound.key(); });
+cmd.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && cmd.value.trim()) { if (complete()) e.preventDefault(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(hist.length, at + (e.key === 'ArrowUp' ? -1 : 1))); cmd.value = hist[at] || ''; } else if (!e.repeat) Sound.key(); });
 [['deploy','hot'],['break','bad'],['fix'],['dive'],['help']].forEach(([c, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (k || ''); b.textContent = c; b.onclick = () => run(c); $('chips').append(b, ' '); });
 print('All systems calm tonight.'); print('Try "deploy", then "break".');
 // One quiet nudge if the visitor has not scrolled or used the terminal
