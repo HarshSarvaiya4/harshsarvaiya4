@@ -22,3 +22,5 @@ Built with AI help. It runs in my private lab, and the code is private for now.
 
 - **FastAPI on AWS:** run [an open-source app](https://github.com/fastapi/full-stack-fastapi-template) with Terraform, Ansible and GitHub Actions
 - **Retail Store on Kubernetes:** run [five services](https://github.com/aws-containers/retail-store-sample-app) with Helm and Argo CD
+
+**Also built:** [Attendance](https://attendance-eosin-seven.vercel.app/) · [NoteTube](https://notetube-six.vercel.app/) · [Expense Splitter](https://splitwise-lake.vercel.app/)
