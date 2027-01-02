@@ -16,7 +16,7 @@ Built with AI help. It runs in my private lab, and the code is private for now.
 
 ## Skills
 
-<img src="skills.svg" width="100%" alt="Comfortable: Java. Building with now: Linux, Nginx, Bash, Docker, Compose, a private registry, GitHub, Jenkins, Trivy, Prometheus, Grafana, Alertmanager, JavaScript and PostgreSQL. Up next: Kubernetes, Helm, GitHub Actions, Argo CD, Ansible, Terraform, AWS and Python.">
+<img src="skills.svg" width="100%" alt="Comfortable: Java. Using and learning: Linux, Nginx, Bash, Docker, Compose, a private registry, GitHub, Jenkins, Trivy, Prometheus, Grafana, Alertmanager, JavaScript, PostgreSQL and Python. Up next: Kubernetes, Helm, GitHub Actions, Argo CD, Ansible, Terraform and AWS.">
 
 ## Next
 
