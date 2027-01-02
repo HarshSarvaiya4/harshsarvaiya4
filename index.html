@@ -71,17 +71,13 @@ main{position:relative}.hero .wrap{z-index:1}
 .crate{display:block;width:100%;text-align:left;font-size:25px;line-height:1.1;padding:13px 12px;color:var(--ink);border:4px solid var(--ink);margin-top:-4px;background:repeating-linear-gradient(90deg,#0000 0 14px,#0b091814 14px 18px) var(--k)}
 .crate.next{background:#1b2c44;color:var(--cream);border-color:#8fa6c4;border-style:dashed;position:relative}
 .crate:hover,.crate[aria-pressed=true]{background:var(--cream);color:var(--ink)}
-.cave{position:relative;margin-top:28px}
-.cave canvas{display:block;width:100%;image-rendering:pixelated}
-#chests{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
-#chests button{background:none;border:0;color:var(--cream);display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;font:400 32px/1 "Jersey 10",monospace}
-#chests span{padding:3px 10px 5px;border:3px solid #0000}
-#chests button:hover span{border-color:var(--cream)}#chests [aria-pressed=true] span{background:var(--cream);color:var(--ink)}
-#chests button:focus-visible{outline-offset:-8px}
-.log{background:var(--cream);border:4px solid var(--ink);padding:30px 34px 32px;margin:20px 0 88px}
+#tabs{display:flex;gap:10px;margin-top:30px;padding-left:22px}
+#tabs button{background:#dc9648;color:var(--ink);border:4px solid var(--ink);padding:9px 20px 11px;font:400 32px/1 "Jersey 10",monospace;position:relative;z-index:1;margin-bottom:-4px}
+#tabs button:hover{background:var(--cream)}#tabs [aria-pressed=true]{background:var(--cream);border-bottom-color:var(--cream)}
+.log{background:var(--cream);border:4px solid var(--ink);padding:30px 34px 32px;margin:0 0 88px}
 .log .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 32px;flex-wrap:wrap}
-.log h3{font:400 56px/.9 "Jersey 10",monospace}.log .links{display:flex;gap:24px}
-.log h3 span{display:inline-block;font:22px/1 "VT323",monospace;background:var(--sun);border:3px solid var(--ink);padding:3px 9px 5px;margin-left:16px;vertical-align:middle}
+.log h3{font:400 56px/.9 "Jersey 10",monospace;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.log .links{display:flex;gap:24px}
+.log h3 span{display:inline-block;font:22px/1 "VT323",monospace;background:var(--sun);border:3px solid var(--ink);padding:3px 9px 5px}
 .log dl{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 32px;margin:22px 0 24px;border-top:4px dotted var(--ink);padding-top:20px}
 .log dt{font:400 30px/1 "Jersey 10",monospace;margin-bottom:6px}.log dd{margin:0;line-height:1.25}
 .log ul{display:flex;flex-wrap:wrap;gap:8px}.log li{padding:5px 14px 7px!important;border:4px solid var(--ink);background:repeating-linear-gradient(90deg,#0000 0 14px,#0b091814 14px 18px) var(--aqua);line-height:1.1}
@@ -95,7 +91,7 @@ main{position:relative}.hero .wrap{z-index:1}
 .bed .reach{display:grid;grid-template-columns:1.2fr 1fr;gap:40px 72px;align-items:end}
 .bed a{color:var(--ink)}.bed a:hover{background:var(--cream)}.bed li{padding:5px 0}.bed ul{list-style:none;padding:0}
 .bed .reach p{margin-top:16px;max-width:40ch}
-.hero h1+p,.log dd,#projects>p,.bed .reach p,.book p{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:19px;line-height:1.5}
+.hero h1+p,.log dd,.bed .reach p,.book p{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:19px;line-height:1.5}
 .hero h1+p{font-size:22px}
 a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
 @media(max-width:820px){
@@ -109,7 +105,7 @@ a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
   header .wrap{gap:4px 14px;font-size:22px}#depth{min-width:11ch}
   .group ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
   .yard{grid-template-columns:minmax(0,1fr);gap:32px}
-  #chests button{font-size:22px;padding-bottom:6px}#chests span{padding:2px 5px 3px}.log{padding:22px 18px}.log dl{grid-template-columns:1fr}
+  #tabs{gap:4px;padding-left:0}#tabs button{font-size:clamp(18px,5.8vw,24px);padding:10px 7px 12px;white-space:nowrap}.log{padding:22px 18px}.log dl{grid-template-columns:1fr}
   .group{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 16px;align-items:center}.group h3{margin:0}.group ul{grid-column:1/-1;margin-top:12px}
   .gap{min-height:235px}.hero .wrap{padding-top:24px}.hero h1+p{font-size:25px}
 }
@@ -142,8 +138,7 @@ a.btn{text-decoration:none;display:inline-block}[hidden]{display:none!important}
     <div class="yard" id="yard"></div>
   </section>
   <div class="bed" id="bed"><div class="wrap" id="projects"><h2>Projects</h2>
-    <p style="margin-top:12px">You found the cave. Pick a chest and the crab will open it.</p>
-    <div class="cave"><canvas id="cave" aria-hidden="true"></canvas><div id="chests"></div></div>
+    <div id="tabs"></div>
     <article class="log" id="log" aria-live="polite"></article>
   </div>
   <div class="wrap" id="experience"><h2>Captain's log</h2>
@@ -264,12 +259,12 @@ const SKILLS = [
 ];
 
 /* ---------- EDIT YOUR PROJECTS HERE ----------
-   find: what floats out of the chest: app | robot | ship.  Leave a link empty ('') to hide it.
+   Leave a link empty ('') to hide it.
    status: a small label beside the name. note: shown when there is no link. */
 const PROJECTS = [
-  { name: 'Pulse', find: 'app', status: 'Building now', problem: 'Website owners need to know quickly when their site stops working, before customers complain.', built: 'An uptime checker with a status page, a Jenkins pipeline that releases it, and monitoring on a second server. I run it and approve the releases. An AI assistant wrote most of the code.', ships: 'Push, test, scan, smoke test, staging, then I approve production. If a deploy fails, the old version comes back.', result: '351 tests passed. A production rollback took 25 seconds in a test. In staging, a test alert came 1 minute 46 seconds after a planned failure.', tools: ['Docker', 'Jenkins', 'Trivy', 'Prometheus', 'Grafana', 'Nginx', 'PostgreSQL', 'Bash'], code: '', live: '', note: 'Runs in my private lab' },
-  { name: 'FastAPI on AWS', find: 'robot', status: 'Planned', problem: 'Setting up servers and releases by hand is slow, risky and hard to repeat.', built: 'Take an open-source app and write its containers, pipeline, server setup and cloud infrastructure. Then add tested backups, monitoring and a planned failure.', ships: 'GitHub Actions tests, builds and scans. Terraform creates the AWS servers and Ansible sets them up. Staging first, then I approve production.', result: 'Not started yet. I will measure the time to rebuild everything, roll back and restore a backup.', tools: ['Terraform', 'AWS', 'GitHub Actions', 'Ansible', 'Docker', 'Python', 'PostgreSQL', 'Prometheus'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
-  { name: 'Retail Store on Kubernetes', short: 'Retail Store', find: 'ship', status: 'Planned', problem: 'Updates and server failures can stop an online shop for its customers.', built: 'Write the Kubernetes files for an open-source shop with five services, then turn them into a Helm chart.', ships: 'Git holds the version that should run, and Argo CD updates the cluster to match.', result: 'Not started yet. I will count failed requests during an update, then switch off a server and time the recovery.', tools: ['Kubernetes', 'Helm', 'Argo CD', 'Docker'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
+  { name: 'Pulse', status: 'Building now', problem: 'Website owners need to know quickly when their site stops working, before customers complain.', built: 'An uptime checker with a status page, a Jenkins pipeline that releases it, and monitoring on a second server. I run it and approve the releases. An AI assistant wrote most of the code.', ships: 'Push, test, scan, smoke test, staging, then I approve production. If a deploy fails, the old version comes back.', result: '351 tests passed. A production rollback took 25 seconds in a test. In staging, a test alert came 1 minute 46 seconds after a planned failure.', tools: ['Docker', 'Jenkins', 'Trivy', 'Prometheus', 'Grafana', 'Nginx', 'PostgreSQL', 'Bash'], code: '', live: '', note: 'Runs in my private lab' },
+  { name: 'FastAPI on AWS', status: 'Planned', problem: 'Setting up servers and releases by hand is slow, risky and hard to repeat.', built: 'Take an open-source app and write its containers, pipeline, server setup and cloud infrastructure. Then add tested backups, monitoring and a planned failure.', ships: 'GitHub Actions tests, builds and scans. Terraform creates the AWS servers and Ansible sets them up. Staging first, then I approve production.', result: 'Not started yet. I will measure the time to rebuild everything, roll back and restore a backup.', tools: ['Terraform', 'AWS', 'GitHub Actions', 'Ansible', 'Docker', 'Python', 'PostgreSQL', 'Prometheus'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
+  { name: 'Retail Store on Kubernetes', short: 'Retail Store', status: 'Planned', problem: 'Updates and server failures can stop an online shop for its customers.', built: 'Write the Kubernetes files for an open-source shop with five services, then turn them into a Helm chart.', ships: 'Git holds the version that should run, and Argo CD updates the cluster to match.', result: 'Not started yet. I will count failed requests during an update, then switch off a server and time the recovery.', tools: ['Kubernetes', 'Helm', 'Argo CD', 'Docker'], code: '', live: '', note: 'The app is open source. I build the DevOps part.' },
 ];
 /* Put resume.pdf beside this file, then write 'resume.pdf' here. Empty hides every resume link. */
 const RESUME = '';
@@ -355,57 +350,17 @@ function anchor() {
 $('drop').addEventListener('click', () => { for (let i = 0; i < 9; i++) setTimeout(() => Sound.tone(900 - i * 45, .04, 'square', .035), i * 60); });
 document.fonts.ready.then(() => { fit(); drawWorld(now); anchor(); });
 
-/* ---------- Treasure cave ---------- */
-const cave = $('cave'), cv = { w: 290, h: 92, x: 0, pick: 0, open: new Set([0]), lift: 1, on: false };
-const spot = i => cv.w * (i * 2 + 1) / 6;
-function fitCave() { const small = cave.parentNode.clientWidth < 700; cv.w = cave.width = small ? 136 : 290; cv.h = cave.height = small ? 92 : 92; cv.x = spot(cv.pick) + 13; drawCave(now); }
-const FIND = {
-  app: (r, x, y) => { r(INK, x - 10, y - 8, 20, 16); r(CREAM, x - 9, y - 7, 18, 14); r(ROSE, x - 9, y - 7, 18, 3); r(TEAL, x - 7, y - 2, 6, 7); r(INK, x + 1, y - 2, 6, 1); r(INK, x + 1, y + 1, 4, 1); r(SUN, x + 1, y + 3, 6, 2); },
-  robot: (r, x, y) => { r(INK, x - 1, y - 10, 2, 3); r(ROSE, x - 1, y - 11, 2, 2); r(INK, x - 9, y - 7, 18, 14); r('#8fa6c4', x - 8, y - 6, 16, 12); r(INK, x - 6, y - 4, 12, 5); r(AQUA, x - 4, y - 3, 3, 3); r(AQUA, x + 1, y - 3, 3, 3); r(INK, x - 4, y + 3, 8, 1); },
-  ship: (r, x, y) => { r(INK, x - 13, y + 1, 26, 4); r(INK, x - 10, y + 5, 20, 2); r('#C95F5F', x - 9, y + 6, 18, 1); r(CREAM, x - 10, y - 8, 5, 9); r(SUN, x - 9, y - 6, 2, 2); crate(r, x - 4, y - 5, ROSE, 7, 6); crate(r, x + 3, y - 5, TEAL, 7, 6); crate(r, x, y - 10, SUN, 7, 6); },
-};
-function drawCave(t) {
-  const g = cave.getContext('2d'), r = pen(g), { w, h } = cv, floor = h - 30; g.clearRect(0, 0, w, h);
-  // Ragged opening cut into the sand
-  for (let x = 0; x < w; x += 5) { const e = Math.min(x, w - 5 - x), top = 2 + Math.floor(rnd(x + 7) * 3) * 2 + (e < 20 ? (20 - e) * .7 : 0), bot = 2 * Math.floor(rnd(x + 90) * 2) + (e < 10 ? 8 - e * .6 : 0);
-    r('#b9773f', x, top - 2, 5, h - top - bot + 3); r('#1c1230', x, top, 5, h - top - bot); if (rnd(x + 31) > .72 && e > 20) { r('#b9773f', x + 1, top, 3, 5 + rnd(x) * 6); r('#b9773f', x + 2, top + 5, 1, 7); } }
-  for (let i = 0; i < w / 14; i++) { const x = 14 + rnd(i + 11) * (w - 28), y = 26 + rnd(i + 22) * 24; r('#2b1d45', x, y, 6, 2); }
-  // Eyes in the dark
-  if (Math.floor(t * 1.2) % 7) [[.335, 30], [.665, 38]].forEach(([k, y]) => { r(SUN, w * k, y, 2, 2); r(SUN, w * k + 5, y, 2, 2); });
-  r('#5b3a3a', 4, floor, w - 8, 2); r('#35223c', 4, floor + 2, w - 8, 24);
-  PROJECTS.forEach((p, i) => {
-    const x = Math.round(spot(i)), open = cv.open.has(i), sel = cv.pick === i && open, y = floor + 3;
-    if (sel) { g.globalAlpha = .13 + Math.sin(t * 2) * .03; for (let k = 0; k < 42; k++) r(SUN, x - 9 - k * .3, y - 14 - k, 18 + k * .6, 1); g.globalAlpha = 1; }
-    if (open) { r(INK, x - 16, y - 23, 32, 9); r('#7d4a30', x - 15, y - 22, 30, 7); r(SUN, x - 10, y - 22, 3, 7); r(SUN, x + 7, y - 22, 3, 7); }
-    r(INK, x - 17, y - 15, 34, 17); r('#9b5f3c', x - 16, y - 14, 32, 15); r('#7d4a30', x - 16, y - 7, 32, 1); r(SUN, x - 11, y - 14, 3, 15); r(SUN, x + 8, y - 14, 3, 15);
-    if (open) { r(INK, x - 15, y - 14, 30, 4); r('#ffe08a', x - 13, y - 13, 26, 3); r(SUN, x - 6, y - 15, 5, 2); r(SUN, x + 3, y - 15, 4, 2); }
-    else { r(INK, x - 17, y - 23, 34, 9); r('#b06d45', x - 15, y - 22, 30, 7); r(SUN, x - 11, y - 22, 3, 7); r(SUN, x + 8, y - 22, 3, 7); r(INK, x - 17, y - 15, 34, 1); }
-    r(INK, x - 3, y - 13, 6, 6); r(SUN, x - 2, y - 12, 4, 4); r(INK, x - 1, y - 11, 2, 2);
-    if (sel) { FIND[p.find](r, x, y - 20 - 14 * cv.lift + Math.sin(t * 2) * 1.5); for (let k = 0; k < 5; k++) if (Math.floor(t * 3 + k) % 3) r(CREAM, x - 18 + rnd(k + i * 9) * 36, y - 48 + rnd(k + 50) * 24); }
-  });
-  // Crab
-  const walk = Math.abs(cv.x - spot(cv.pick) - 13) > 1, s = walk ? Math.floor(t * 12) % 2 : 0, x = cv.x, y = floor + 1;
-  r(INK, x - 7, y - 3, 14, 8); r('#e8604c', x - 6, y - 2, 12, 6); r(CREAM, x - 4, y - 6, 3, 3); r(CREAM, x + 2, y - 6, 3, 3); r(INK, x - 3, y - 5); r(INK, x + 3, y - 5);
-  const up = !walk && Math.floor(t * 2) % 4 === 0 ? 3 : 0; r('#e8604c', x - 11, y - 3 - up, 4, 4); r('#e8604c', x + 7, y - 3 - up, 4, 4); [-6, -2, 2, 5].forEach((d, k) => r('#e8604c', x + d, y + 5 - (k % 2 === s && walk ? 1 : 0), 1, 3));
-}
-function stepCave() {
-  const to = spot(cv.pick) + 13, d = to - cv.x;
-  if (Math.abs(d) > 1) { cv.x = calm ? to : cv.x + Math.sign(d) * Math.min(Math.abs(d), cv.w / 24); if (Math.random() < .5) Sound.tone(260 + Math.random() * 80, .02, 'square', .03); if (Math.abs(to - cv.x) > 1) return; }
-  if (!cv.open.has(cv.pick)) { cv.open.add(cv.pick); cv.lift = 0; Sound.ok(); }
-  cv.lift = calm ? 1 : Math.min(1, cv.lift + .12);
-}
-const chestBtns = PROJECTS.map((p, i) => { const b = document.createElement('button'), n = document.createElement('span'); b.type = 'button'; n.textContent = p.short || p.name; b.append(n); b.onclick = () => showProject(i); $('chests').append(b); return b; });
+/* ---------- Projects: tabs on top of one card ---------- */
+const tabs = PROJECTS.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.short || p.name; b.onclick = () => showProject(i); $('tabs').append(b); return b; });
 function showProject(i) {
   const p = PROJECTS[i], el = (t, par, x) => { const e = document.createElement(t); if (x) e.textContent = x; par.append(e); return e; };
-  if (cv.pick !== i) { cv.pick = i; cv.lift = 0; }
-  chestBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   const box = $('log'); box.replaceChildren();
   const head = el('div', box); head.className = 'head'; const h = el('h3', head, p.name); if (p.status) el('span', h, p.status); const links = el('div', head); links.className = 'links';
   [['View code', p.code], ['See it live', p.live]].forEach(([x, u]) => { if (u) Object.assign(el('a', links, x), { href: u, target: '_blank', rel: 'noopener' }); }); if (p.note) el('span', links, p.note);
   const dl = el('dl', box); [['Problem', p.problem], [p.status === 'Planned' ? 'The plan' : 'What I built', p.built], ['How it ships', p.ships], ['Result', p.result]].forEach(([a, b]) => { const d = el('div', dl); el('dt', d, a); el('dd', d, b); });
   const ul = el('ul', box); p.tools.forEach(x => el('li', ul, x));
 }
-new IntersectionObserver(([e]) => cv.on = e.isIntersecting).observe(cave);
 
 /* ---------- Loop ---------- */
 let now = 0, heroOn = true, last = 0;
@@ -415,10 +370,9 @@ function frame(ms) {
   W.ship = calm ? W.target : W.ship < W.target ? Math.min(W.target, W.ship + .015) : W.target;
   const st = W.broken ? 1 : 0; W.storm = calm ? st * .4 : W.storm + Math.sign(st - W.storm) * Math.min(.08, Math.abs(st - W.storm));
   if (heroOn) drawWorld(now);
-  if (cv.on) { stepCave(); drawCave(now); }
   pets.forEach(p => { if (p.on) { p.c.getContext('2d').clearRect(0, 0, CW, CH); p.draw(p.r, now); } });
 }
-new ResizeObserver(() => { fit(); drawWorld(now); anchor(); }).observe(hero); fit(); showProject(0); new ResizeObserver(fitCave).observe(cave.parentNode); fitCave(); requestAnimationFrame(frame);
+new ResizeObserver(() => { fit(); drawWorld(now); anchor(); }).observe(hero); fit(); showProject(0); requestAnimationFrame(frame);
 function dive() { const b = $('skills').getBoundingClientRect(), e = $('bed').getBoundingClientRect(), h = innerHeight * .6, d = Math.max(0, Math.min(1, (h - b.top) / (e.top - b.top))); $('depth').textContent = d ? `Depth: ${Math.round(d * 50)} m` : 'Surface'; Sound.depth(d); anchor(); }
 addEventListener('scroll', dive, { passive: true }); dive();
 Sound.onChange(({ song }) => { Sound.waves(!!song); dive(); });
@@ -434,7 +388,7 @@ const C = {
   help: () => print('deploy   send the ship out\nbreak    cause an outage\nfix      roll back and recover\nskills   what I can do\nprojects what I have built\nexperience where I have worked\nwhoami   about me\ncontact  reach me\n' + (RESUME ? 'resume   open my resume\n' : '') + 'dive     jump to my skills\nmusic    play or stop\nclear    clean up'),
   whoami: () => print('Harsh Sarvaiya. I build it, ship it, keep it running.'),
   skills: () => print(SKILLS.map(g => g.group.padEnd(12) + g.items.map(([n, l]) => n + (l === 'good' ? '' : l === 'learn' ? ' (now)' : ' (next)')).join(', ')).join('\n')),
-  projects: () => { PROJECTS.forEach((p, i) => print(`${i + 1}. ${p.name.padEnd(27)} ${p.status === 'Planned' ? 'planned' : p.tools.slice(0, 3).join(', ')}`)); invite('Open the treasure cave', '#projects'); },
+  projects: () => { PROJECTS.forEach((p, i) => print(`${i + 1}. ${p.name.padEnd(27)} ${p.status === 'Planned' ? 'planned' : p.tools.slice(0, 3).join(', ')}`)); invite('See my projects', '#projects'); },
   experience: () => { print('2026 to now   Intern, Silver Touch Technologies\n2023 to 2025  IT Lead, BAPS Swaminarayan Chhatralay\n2022 to 2026  Computer Engineering degree'); invite("Open the captain's log", '#experience'); },
   contact: () => print('mail      harshsarvaiya.dev@gmail.com\nlinkedin  linkedin.com/in/harsh-sarvaiya4\ngithub    github.com/HarshSarvaiya4'),
   resume: () => { print('Opening my resume'); window.open(RESUME, '_blank', 'noopener'); },
