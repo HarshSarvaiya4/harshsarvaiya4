@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<!--
+  You read the source. I like you already.
+  No framework, no build step: one HTML file, some canvas and a little Web Audio.
+  Now open the console. Something is waiting under the ship.
+--><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harsh Sarvaiya, DevOps and development</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="description" content="I build it, ship it, keep it running. Deploy the ship, break the harbour, fix it, then dive down to see my skills and projects.">
@@ -174,7 +179,7 @@ const crate = (r, x, y, c, w = 12, h = 6) => { r(INK, x, y, w, h); r(c, x + 1, y
 const mirror = (r, rows, x, y, pal) => rows.forEach((row, j) => [...row, ...[...row].reverse()].forEach((ch, i) => pal[ch] && r(pal[ch], x + i, y + j)));
 
 /* ---------- Surface world ---------- */
-const W = { ship: 0, target: 0, storm: 0, broken: false, stage: 0 };
+const W = { ship: 0, target: 0, storm: 0, broken: false, stage: 0, kraken: -1e9 };
 const world = $('world'), hero = $('top');
 let gw, gh, hz, quiet = [], moon;
 const clear = (x, y, w = 1) => !quiet.some(q => x + w > q[0] && x < q[2] && y > q[1] && y < q[3]);
@@ -242,6 +247,9 @@ function drawWorld(t) {
   [0, 6, 12, 18].forEach(d => { r(W.broken ? '#6b5a6e' : SUN, sx + 6, sy - 23 + d + b, 3, 3); r(W.broken ? '#6b5a6e' : SUN, sx + 11, sy - 23 + d + b, 2, 3); });
   r(ROSE, sx + 7, sy - 33 + b, 5, 6);
   if (W.ship !== W.target) for (let i = 0; i < 5; i++) r('#9a86a6', sx + 7 - i * 6, sy - 38 - i * 3 + Math.sin(t * 4 + i), 4 + i, 3);
+  // The secret from the browser console
+  const up = (performance.now() - W.kraken) / 1000, rise = Math.min(1, up / 1.2, (7 - up) / 1.2);
+  if (rise > 0) [-6, 20, 52, 84].forEach((d, n) => { const tall = (n % 3 ? 44 : 34) * rise; for (let i = 0; i < tall; i++) { const k = i / tall, x = sx + d + Math.sin(i * .11 + t * 2.4 + n * 2) * k * 9, w = 7 - k * 5; r(INK, x - w / 2 - 1, hz + 6 - i, w + 2, 1); r('#c96f78', x - w / 2, hz + 6 - i, w, 1); if (i % 5 === 2 && w > 3) r(CREAM, x - w / 2 + 1, hz + 6 - i, 2, 1); } });
   // Rain
   if (st > .1) for (let i = 0; i < gw * .6 * st; i++) r('#8fa6c4', (i * 53 - t * 22 + 9999) % gw, (i * 37 + t * 90) % gh, 1, 4);
 }
@@ -404,7 +412,7 @@ const C = {
   break: () => job(async () => { if (W.broken) return print('It is already broken.', 'bad'); W.broken = true; Sound.tone(160, 1.1, 'sawtooth', .08, 0, 60); print('ALERT  lighthouse is down', 'bad'); await wait(700); print('ALERT  harbour has no power', 'bad'); Sound.error(); print('You are on call. Run "fix".'); }),
   fix: () => job(async () => { if (!W.broken) return print('Nothing to fix. Try "break" first.');
     for (const s of ['reading the logs','found it: bad release','rolling back']) { print(s + '...'); Sound.key(); await wait(700); }
-    W.broken = false; Sound.ok(); print('[ok] lights are back on', 'ok'); invite('See the skills behind that fix'); }),
+    W.broken = false; Sound.ok(); print('[ok] lights are back on', 'ok'); print('Odd. The logs mention tentacles. The browser console may know more.'); invite('See the skills behind that fix'); }),
 };
 /* Everyday commands over a tiny read-only file system, filled from SKILLS and PROJECTS above */
 const slug = p => (p.short || p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.md';
@@ -435,7 +443,9 @@ Object.assign(C, {
   exit: () => { print('The only way out is down.'); invite('Dive to my skills'); },
 });
 C.ll = C.ls;
-const words = () => { const v = cmd.value, parts = v.split(/\s+/), last = parts.at(-1); if (parts.length < 2) return [last, Object.keys(C)];
+const SECRET = ['kraken', 'll'];
+C.kraken = () => job(async () => { W.kraken = performance.now(); print('Something large is under the ship...', 'bad'); Sound.tone(55, 2.2, 'sawtooth', .1, 0, 90); await wait(3200); print('It waves.'); Sound.tone(220, .5, 'triangle', .12, 0, 440); await wait(3600); print('Gone. Only people who read consoles ever meet it.', 'ok'); Sound.ok(); });
+const words = () => { const v = cmd.value, parts = v.split(/\s+/), last = parts.at(-1); if (parts.length < 2) return [last, Object.keys(C).filter(x => !SECRET.includes(x))];
   if (parts[0] === 'docker') return [last, ['ps']]; if (parts[0] === 'git') return [last, ['status', 'log']];
   const cut = last.lastIndexOf('/') + 1, n = look(walk(last.slice(0, cut) || '.')); return [last, n && typeof n === 'object' ? names(n).map(x => last.slice(0, cut) + x) : []]; };
 function complete() { const [last, all] = words(), hit = all.filter(x => x.startsWith(last)); if (!hit.length) return false;
@@ -449,6 +459,30 @@ $('f').onsubmit = e => { e.preventDefault(); run(cmd.value); cmd.value = ''; };
 cmd.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && cmd.value.trim()) { if (complete()) e.preventDefault(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(hist.length, at + (e.key === 'ArrowUp' ? -1 : 1))); cmd.value = hist[at] || ''; } else if (!e.repeat) Sound.key(); });
 [['deploy','hot'],['break','bad'],['fix'],['dive'],['help']].forEach(([c, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (k || ''); b.textContent = c; b.onclick = () => run(c); $('chips').append(b, ' '); });
 print('All systems calm tonight.'); print('Try "deploy", then "break".');
+/* A note for people who open the console */
+const fromConsole = (c, say) => () => { scrollTo(0, 0); run(c); return say; };
+const CLUES = ['Clue 1 of 3: sailors told stories about it pulling whole ships under.', 'Clue 2 of 3: it starts with K and ends with N.', 'Clue 3 of 3: type "kraken" in the terminal on the page, then watch the ship.'];
+let clue = 0;
+window.harbour = {
+  help: () => 'harbour.deploy()  harbour.break()  harbour.fix()  harbour.clue()  harbour.hire()',
+  deploy: fromConsole('deploy', 'Look up. The ship is leaving.'),
+  break: fromConsole('break', 'Well, now you are on call. Try harbour.fix()'),
+  fix: fromConsole('fix', 'Lights coming back.'),
+  clue: () => CLUES[Math.min(clue++, 2)],
+  hire: () => { $('contact').scrollIntoView(); return 'Good choice: harshsarvaiya.dev@gmail.com'; },
+};
+console.log(`%c
+            |>
+      ___   |
+     |   |  |  [##][##]
+     |   |__|__[##][##][##]__
+     \\______________________/
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+`, 'color:#4FB0AB;font:14px/1.2 monospace');
+console.log('%cYou looked under the ship. That is my kind of person.', 'font:bold 16px monospace');
+console.log('This harbour can be run from here. Start with %charbour.help()', 'color:#4FB0AB;font-weight:bold');
+console.log('One command is missing from the help. It has tentacles and six letters. Type it in the terminal on the page.');
+console.log('Stuck? Run %charbour.clue()', 'color:#4FB0AB;font-weight:bold');
 // One quiet nudge if the visitor has not scrolled or used the terminal
 setTimeout(() => { if (scrollY < 40 && !hist.length) invite('Something moved under the ship. Take a look?'); }, 9000);
 </script></body></html>
